@@ -1486,3 +1486,92 @@ select:focus-visible {
         box-shadow: none;
     }
 }
+/* =====================================
+   PACKAGE PRICE MANAGEMENT
+===================================== */
+
+.price-management {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.price-package-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.price-package-card h3 {
+    color: #123047;
+    font-size: 21px;
+    margin: 0 0 20px;
+}
+
+.price-input-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
+    gap: 18px;
+}
+
+.price-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.price-input-group label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #344054;
+}
+
+.price-input-group input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.price-input-group input:focus {
+    outline: none;
+    border-color: #f77f00;
+    box-shadow: 0 0 0 3px rgba(247, 127, 0, 0.12);
+}
+
+#savePackagePrices {
+    background: #f77f00;
+    color: white;
+    border: none;
+    padding: 13px 24px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#savePackagePrices:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#priceSaveMessage {
+    margin-top: 14px;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .price-input-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .price-input-grid {
+        grid-template-columns: 1fr;
+    }
+}

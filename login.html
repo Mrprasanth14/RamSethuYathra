@@ -221,7 +221,18 @@
 
                     </form>
 
-
+                    <!-- GOOGLE LOGIN -->
+<button
+    type="button"
+    class="google-login-btn"
+    id="googleLoginBtn"
+>
+    <img
+        src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+        alt=""
+    >
+    <span>Continue with Google</span>
+</button>
                     <!-- DIVIDER -->
                     <div class="auth-divider">
                         <span>New to RamSethuYatra?</span>
@@ -284,7 +295,10 @@ import {
     setPersistence,
     browserLocalPersistence,
     onAuthStateChanged,
-    reload
+    reload,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut
 } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
 
 
@@ -345,7 +359,14 @@ function getSafeRedirect() {
 
 }
 
+const googleLoginBtn =
+    document.getElementById("googleLoginBtn");
 
+const googleProvider = new GoogleAuthProvider();
+
+googleProvider.setCustomParameters({
+    prompt: "select_account"
+});
 // ==========================================
 // 2. GET HTML ELEMENTS
 // ==========================================
@@ -454,13 +475,16 @@ let redirecting = false;
 
 onAuthStateChanged(auth, (user) => {
 
-    const destination = getSafeRedirect();
-
-    if (user && !redirecting) {
+    if (user && user.emailVerified && !redirecting) {
 
         redirecting = true;
 
-        console.log("Already logged in. Returning to:", destination);
+        const destination = getSafeRedirect();
+
+        console.log(
+            "Verified user logged in. Redirecting:",
+            destination
+        );
 
         window.location.replace(destination);
 
@@ -537,10 +561,11 @@ if (!user.emailVerified) {
         confirmButtonColor: "#f77f00"
     });
 
+    await signOut(auth);
+
     setLoginLoading(false);
     return;
 }
-
 // Redirect after successful verified login
 window.location.replace(getSafeRedirect());
 
@@ -626,6 +651,84 @@ window.location.replace(getSafeRedirect());
 
 
             setLoginLoading(false);
+
+        }
+
+    });
+
+}
+
+// ==========================================
+// GOOGLE LOGIN
+// ==========================================
+
+if (googleLoginBtn) {
+
+    googleLoginBtn.addEventListener("click", async () => {
+
+        googleLoginBtn.disabled = true;
+        googleLoginBtn.classList.add("loading");
+
+        try {
+
+            await setPersistence(
+                auth,
+                browserLocalPersistence
+            );
+
+            const result = await signInWithPopup(
+                auth,
+                googleProvider
+            );
+
+            const user = result.user;
+
+            console.log("Google login successful:", user.email);
+
+            // Google accounts normally have verified emails.
+            if (!user.emailVerified) {
+
+                await Swal.fire({
+                    icon: "warning",
+                    title: "Email Not Verified",
+                    text: "Please verify your email before continuing.",
+                    confirmButtonColor: "#f77f00"
+                });
+
+                await signOut(auth);
+                return;
+            }
+
+            // Return to the requested page.
+            window.location.replace(getSafeRedirect());
+
+        } catch (error) {
+
+            console.error("Google Login Error:", error);
+
+            let message = "Google login failed. Please try again.";
+
+            if (error.code === "auth/popup-closed-by-user") {
+                message = "Google login was cancelled.";
+            } else if (error.code === "auth/popup-blocked") {
+                message = "Your browser blocked the Google login popup. Allow popups and try again.";
+            } else if (error.code === "auth/account-exists-with-different-credential") {
+                message = "An account already exists with this email using another login method.";
+            } else if (error.code === "auth/unauthorized-domain") {
+                message = "This website domain is not authorized in Firebase.";
+            }
+
+            await Swal.fire({
+                icon: "error",
+                title: "Google Login Failed",
+                text: message,
+                confirmButtonColor: "#f77f00"
+            });
+
+        } finally {
+
+            googleLoginBtn.disabled = false;
+            googleLoginBtn.classList.remove("loading");
 
         }
 

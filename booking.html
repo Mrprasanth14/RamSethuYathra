@@ -341,7 +341,9 @@ import {
 import {
     collection,
     addDoc,
-    serverTimestamp
+    serverTimestamp,
+    doc,
+    getDoc
 } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 
 
@@ -439,92 +441,277 @@ const packageNames = {
 };
 
 
+// // ==========================================
+// // 4. PACKAGE BASE PRICES
+// // ==========================================
+
+// const packagePrices = {
+
+//     normal: {
+//         2: 7500,
+//         3: 8500,
+//         4: 9500,
+//         5: 12500,
+//         6: 13500
+//     },
+
+//     medium: {
+//         2: 9000,
+//         3: 10000,
+//         4: 11000,
+//         5: 14000,
+//         6: 15000,
+//         7: 16500,
+//         8: 21000,
+//         9: 23000,
+//         10: 24000
+//     },
+
+//     premium: {
+//         2: 15000,
+//         3: 17000,
+//         4: 19500,
+//         5: 23500,
+//         6: 25000
+//     }
+
+// };
+
+
+// // ==========================================
+// // 5. ADDITIONAL NIGHT CHARGES
+// // ==========================================
+
+// const normalExtraNightCharges = {
+
+//     2: 2000,
+//     3: 2500,
+//     4: 2500,
+//     5: 3800,
+//     6: 4000
+
+// };
+
+
+// const mediumRoomCharges = {
+
+//     2: 2000,
+//     3: 2800,
+//     4: 3000,
+//     5: 4500,
+//     6: 5000,
+//     7: 5500,
+//     8: 6000,
+//     9: 7500,
+//     10: 8000
+
+// };
+
+
+// const premiumExtraNightCharges = {
+
+//     2: 4000,
+//     3: 4000,
+//     4: 7000,
+//     5: 9000,
+//     6: 10000
+
+// };
+
+
+// // ==========================================
+// // 6. CALCULATE PACKAGE PRICE
+// // ==========================================
+
+// function getPackagePrice(packageName, persons, stayNights) {
+
+//     if (
+//         !Number.isInteger(persons) ||
+//         !Number.isInteger(stayNights) ||
+//         stayNights < 1 ||
+//         stayNights > 30
+//     ) {
+//         return null;
+//     }
+
+//     const basePrice =
+//         packagePrices[packageName]?.[persons];
+
+//     if (basePrice === undefined) {
+//         return null;
+//     }
+
+
+//     // NORMAL PACKAGE
+//     // Base price + additional night charges
+
+//     if (packageName === "normal") {
+
+//         const extraCharge =
+//             normalExtraNightCharges[persons];
+
+//         if (extraCharge === undefined) {
+//             return null;
+//         }
+
+//         return basePrice +
+//             (extraCharge * (stayNights - 1));
+
+//     }
+
+
+//     // MEDIUM PACKAGE
+//     // Base price + room charge per night
+
+//     if (packageName === "medium") {
+
+//         const roomCharge =
+//             mediumRoomCharges[persons];
+
+//         if (roomCharge === undefined) {
+//             return null;
+//         }
+
+//         return basePrice +
+//             (roomCharge * stayNights);
+
+//     }
+
+
+//     // PREMIUM PACKAGE
+//     // Base price + additional night charges
+
+//     if (packageName === "premium") {
+
+//         const extraCharge =
+//             premiumExtraNightCharges[persons];
+
+//         if (extraCharge === undefined) {
+//             return null;
+//         }
+
+//         return basePrice +
+//             (extraCharge * (stayNights - 1));
+
+//     }
+
+//     return null;
+// }
+
+
+// // ==========================================
+// // 7. GET TOTAL PRICE
+// // ==========================================
+
+// const totalPrice = getPackagePrice(
+//     packageType,
+//     personNumber,
+//     nights
+// );
+
+
+// console.log("PACKAGE PRICE:", {
+//     package: packageType,
+//     persons: personNumber,
+//     checkInDate,
+//     checkOutDate,
+//     nights,
+//     totalPrice
+// });
 // ==========================================
-// 4. PACKAGE BASE PRICES
+// 4. LOAD PACKAGE PRICES FROM FIRESTORE
 // ==========================================
 
-const packagePrices = {
+const packageLimits = {
+    normal: 6,
+    medium: 10,
+    premium: 6
+};
 
-    normal: {
-        2: 7500,
-        3: 8500,
-        4: 9500,
-        5: 12500,
-        6: 13500
-    },
+let packagePricing = null;
+let totalPrice = null;
+let pricingLoadError = null;
 
-    medium: {
-        2: 9000,
-        3: 10000,
-        4: 11000,
-        5: 14000,
-        6: 15000,
-        7: 16500,
-        8: 21000,
-        9: 23000,
-        10: 24000
-    },
 
-    premium: {
-        2: 15000,
-        3: 17000,
-        4: 19500,
-        5: 23500,
-        6: 25000
+// Read the current prices saved by the Admin Dashboard.
+
+async function loadPackagePricing() {
+
+    try {
+
+        const priceRef = doc(
+            db,
+            "siteSettings",
+            "packagePricing"
+        );
+
+        const snapshot = await getDoc(priceRef);
+
+        if (!snapshot.exists()) {
+            throw new Error("Package pricing document does not exist.");
+        }
+
+        packagePricing = snapshot.data();
+
+        const maxPersons = packageLimits[packageType];
+
+        if (
+            !maxPersons ||
+            !Number.isInteger(personNumber) ||
+            personNumber < 2 ||
+            personNumber > maxPersons
+        ) {
+            throw new Error("Invalid package or person count.");
+        }
+
+        const selectedPackage = packagePricing[packageType];
+
+        if (!selectedPackage) {
+            throw new Error("Selected package prices are missing.");
+        }
+
+        const basePrice = selectedPackage[`person${personNumber}`];
+
+        const extraNightPrice = selectedPackage.extraNight;
+
+        if (
+            !Number.isSafeInteger(basePrice) ||
+            basePrice <= 0 ||
+            !Number.isSafeInteger(extraNightPrice) ||
+            extraNightPrice < 0
+        ) {
+            throw new Error("Selected package prices are incomplete or invalid.");
+        }
+
+        return true;
+
+    } catch (error) {
+
+        console.error("PACKAGE PRICE LOADING ERROR:", error);
+
+        pricingLoadError = error;
+
+        packagePricing = null;
+
+        return false;
+
     }
 
-};
+}
 
 
 // ==========================================
-// 5. ADDITIONAL NIGHT CHARGES
-// ==========================================
-
-const normalExtraNightCharges = {
-
-    2: 2000,
-    3: 2500,
-    4: 2500,
-    5: 3800,
-    6: 4000
-
-};
-
-
-const mediumRoomCharges = {
-
-    2: 2000,
-    3: 2800,
-    4: 3000,
-    5: 4500,
-    6: 5000,
-    7: 5500,
-    8: 6000,
-    9: 7500,
-    10: 8000
-
-};
-
-
-const premiumExtraNightCharges = {
-
-    2: 4000,
-    3: 4000,
-    4: 7000,
-    5: 9000,
-    6: 10000
-
-};
-
-
-// ==========================================
-// 6. CALCULATE PACKAGE PRICE
+// 5. CALCULATE PACKAGE PRICE
 // ==========================================
 
 function getPackagePrice(packageName, persons, stayNights) {
 
     if (
+        !packagePricing ||
+        !packageLimits[packageName] ||
         !Number.isInteger(persons) ||
+        persons < 2 ||
+        persons > packageLimits[packageName] ||
         !Number.isInteger(stayNights) ||
         stayNights < 1 ||
         stayNights > 30
@@ -532,89 +719,60 @@ function getPackagePrice(packageName, persons, stayNights) {
         return null;
     }
 
-    const basePrice =
-        packagePrices[packageName]?.[persons];
+    const selectedPackage = packagePricing[packageName];
 
-    if (basePrice === undefined) {
+    if (!selectedPackage) {
         return null;
     }
 
+    const basePrice = selectedPackage[`person${persons}`];
 
-    // NORMAL PACKAGE
-    // Base price + additional night charges
+    const extraNightPrice = selectedPackage.extraNight;
 
-    if (packageName === "normal") {
-
-        const extraCharge =
-            normalExtraNightCharges[persons];
-
-        if (extraCharge === undefined) {
-            return null;
-        }
-
-        return basePrice +
-            (extraCharge * (stayNights - 1));
-
+    if (
+        !Number.isSafeInteger(basePrice) ||
+        basePrice <= 0 ||
+        !Number.isSafeInteger(extraNightPrice) ||
+        extraNightPrice < 0
+    ) {
+        return null;
     }
 
+    // Same calculation for Normal, Medium and Premium.
+    return basePrice + (
+        extraNightPrice * (stayNights - 1)
+    );
 
-    // MEDIUM PACKAGE
-    // Base price + room charge per night
-
-    if (packageName === "medium") {
-
-        const roomCharge =
-            mediumRoomCharges[persons];
-
-        if (roomCharge === undefined) {
-            return null;
-        }
-
-        return basePrice +
-            (roomCharge * stayNights);
-
-    }
-
-
-    // PREMIUM PACKAGE
-    // Base price + additional night charges
-
-    if (packageName === "premium") {
-
-        const extraCharge =
-            premiumExtraNightCharges[persons];
-
-        if (extraCharge === undefined) {
-            return null;
-        }
-
-        return basePrice +
-            (extraCharge * (stayNights - 1));
-
-    }
-
-    return null;
 }
+
+
+// ==========================================
+// 6. WAIT FOR FIRESTORE PRICES
+// ==========================================
+
+await loadPackagePricing();
 
 
 // ==========================================
 // 7. GET TOTAL PRICE
 // ==========================================
 
-const totalPrice = getPackagePrice(
+totalPrice = getPackagePrice(
     packageType,
     personNumber,
     nights
 );
 
 
-console.log("PACKAGE PRICE:", {
+console.log("FIRESTORE PACKAGE PRICE:", {
     package: packageType,
     persons: personNumber,
     checkInDate,
     checkOutDate,
     nights,
-    totalPrice
+    packagePricing,
+    totalPrice,
+    pricingLoadError
 });
 
 
@@ -668,14 +826,31 @@ if (
     totalAmountElement.textContent =
         "₹" + totalPrice.toLocaleString("en-IN");
 
-} else {
+} 
+// else {
+
+//     packageNameElement.textContent =
+//         "Invalid Package";
+
+//     personCountElement.textContent = "-";
+
+//     totalAmountElement.textContent = "₹0";
+
+// }
+ else {
 
     packageNameElement.textContent =
-        "Invalid Package";
+        packageNames[packageType] || "Invalid Package";
 
-    personCountElement.textContent = "-";
+    personCountElement.textContent =
+        Number.isInteger(personNumber)
+            ? `${personNumber} Persons`
+            : "-";
 
-    totalAmountElement.textContent = "₹0";
+    totalAmountElement.textContent =
+        pricingLoadError
+            ? "Price unavailable"
+            : "Invalid package details";
 
 }
 
@@ -962,6 +1137,18 @@ if (bookingForm) {
         // ==================================
         // PACKAGE VALIDATION
         // ==================================
+        
+        if (pricingLoadError || !packagePricing) {
+
+    showPopup(
+        "error",
+        "Price Loading Failed",
+        "We could not load the latest package prices. Please refresh the page or contact our team."
+    );
+
+    return;
+
+}
 
         if (
             !packageNames[packageType] ||

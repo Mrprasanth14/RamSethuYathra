@@ -8,7 +8,9 @@ import {
     getDoc,
     doc,
     query,
-    orderBy
+    orderBy,
+    setDoc,
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 
 import {
@@ -100,6 +102,7 @@ if (tokenResult.claims.admin !== true) {
 }
 
 console.log("Admin authentication successful.");
+await loadPackagePrices();
 
 
         // LOAD ALL BOOKINGS
@@ -2321,6 +2324,212 @@ function renderFilteredBookingCard(
     `;
 
 }
+// ==========================================
+// PACKAGE PRICE MANAGEMENT
+// ==========================================
+
+const pricingPackages = {
+    normal: 6,
+    medium: 10,
+    premium: 6
+};
+
+function createPackagePriceFields() {
+
+    const container = document.getElementById("packagePriceFields");
+
+    if (!container) return;
+
+    let html = "";
+
+    for (const [packageName, maxPersons] of Object.entries(pricingPackages)) {
+
+        const displayName =
+            packageName.charAt(0).toUpperCase() + packageName.slice(1);
+
+        html += `
+            <div class="price-package-card">
+
+                <h3>${displayName} Package</h3>
+
+                <div class="price-input-grid">
+        `;
+
+        for (let person = 2; person <= maxPersons; person++) {
+
+            html += `
+                <div class="price-input-group">
+                    <label for="price-${packageName}-person${person}">
+                        ${person} Persons Price (₹)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="price-${packageName}-person${person}"
+                        min="0"
+                        step="1"
+                        placeholder="Enter price"
+                    >
+                </div>
+            `;
+        }
+
+        html += `
+                    <div class="price-input-group">
+                        <label for="price-${packageName}-extraNight">
+                            Extra Night Price (₹)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="price-${packageName}-extraNight"
+                            min="0"
+                            step="1"
+                            placeholder="Enter price"
+                        >
+                    </div>
+
+                </div>
+            </div>
+        `;
+    }
+
+    container.innerHTML = html;
+}
+
+async function loadPackagePrices() {
+
+    createPackagePriceFields();
+
+    const priceRef = doc(db, "siteSettings", "packagePricing");
+
+    try {
+
+        const snapshot = await getDoc(priceRef);
+
+        if (!snapshot.exists()) return;
+
+        const data = snapshot.data();
+
+        for (const [packageName, maxPersons] of Object.entries(pricingPackages)) {
+
+            for (let person = 2; person <= maxPersons; person++) {
+
+                const input = document.getElementById(
+                    `price-${packageName}-person${person}`
+                );
+
+                const value = data[packageName]?.[`person${person}`];
+
+                if (input && value !== undefined) {
+                    input.value = value;
+                }
+            }
+
+            const extraInput = document.getElementById(
+                `price-${packageName}-extraNight`
+            );
+
+            const extraValue = data[packageName]?.extraNight;
+
+            if (extraInput && extraValue !== undefined) {
+                extraInput.value = extraValue;
+            }
+        }
+
+    } catch (error) {
+
+        console.error("Price loading error:", error);
+
+        document.getElementById("priceSaveMessage").textContent =
+            "Could not load prices. Please check your connection.";
+
+    }
+}
+
+
+// ==========================================
+// SAVE PACKAGE PRICES
+// ==========================================
+
+document.getElementById("savePackagePrices")?.addEventListener("click", async function () {
+
+    const message = document.getElementById("priceSaveMessage");
+
+    const payload = {};
+
+    for (const [packageName, maxPersons] of Object.entries(pricingPackages)) {
+
+        payload[packageName] = {};
+
+        for (let person = 2; person <= maxPersons; person++) {
+
+            const input = document.getElementById(
+                `price-${packageName}-person${person}`
+            );
+
+            const value = input.value.trim();
+
+            if (value === "" || !Number.isInteger(Number(value)) || Number(value) < 0) {
+
+                message.textContent =
+                    `Enter a valid price for ${packageName} ${person} persons.`;
+
+                input.focus();
+                return;
+            }
+
+            payload[packageName][`person${person}`] = Number(value);
+        }
+
+        const extraInput = document.getElementById(
+            `price-${packageName}-extraNight`
+        );
+
+        const extraValue = extraInput.value.trim();
+
+        if (extraValue === "" || !Number.isInteger(Number(extraValue)) || Number(extraValue) < 0) {
+
+            message.textContent =
+                `Enter a valid extra-night price for ${packageName}.`;
+
+            extraInput.focus();
+            return;
+        }
+
+        payload[packageName].extraNight = Number(extraValue);
+    }
+
+    try {
+
+        this.disabled = true;
+        this.textContent = "Saving...";
+
+        payload.updatedAt = serverTimestamp();
+
+        await setDoc(
+            doc(db, "siteSettings", "packagePricing"),
+            payload,
+            { merge: true }
+        );
+
+        message.textContent = "Prices saved successfully!";
+
+    } catch (error) {
+
+        console.error("Price saving error:", error);
+
+        message.textContent =
+            "Unable to save prices. Check Firestore permissions.";
+
+    } finally {
+
+        this.disabled = false;
+        this.textContent = "Save All Price Changes";
+
+    }
+
+});
 
 
 // ==========================================
