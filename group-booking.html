@@ -467,7 +467,11 @@
 
 <script type="module">
 
-import { db } from "./firebase.js";
+import { db, auth } from "./firebase.js";
+
+import {
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
 
 import {
     collection,
@@ -479,6 +483,11 @@ import {
 const form = document.getElementById("groupBookingForm");
 
 const submitBtn = document.getElementById("groupSubmitBtn");
+let currentUser = null;
+
+onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+});
 
 const personsInput = document.getElementById("groupPersons");
 const checkInInput = document.getElementById("groupCheckIn");
@@ -513,6 +522,22 @@ checkInInput.addEventListener("change", () => {
 form.addEventListener("submit", async (e) => {
 
     e.preventDefault();
+        // LOGIN REQUIRED BEFORE BOOKING
+    if (!currentUser) {
+        await Swal.fire({
+            icon: "info",
+            title: "Login Required",
+            text: "Please login first to continue your group booking.",
+            confirmButtonText: "Login Now",
+            confirmButtonColor: "#ff9200"
+        });
+
+        window.location.href =
+            "login.html?redirect=" +
+            encodeURIComponent("group-booking.html");
+
+        return;
+    }
 
     const persons = Number(personsInput.value);
     const mobile = mobileInput.value.trim();
@@ -559,17 +584,19 @@ form.addEventListener("submit", async (e) => {
 
     try {
 
-        await addDoc(collection(db, "groupBookings"), {
+       await addDoc(collection(db, "groupBookings"), {
 
-            persons: persons,
-            checkIn: checkInInput.value,
-            checkOut: checkOutInput.value,
-            mobile: mobile,
+    userId: currentUser.uid,
 
-            status: "pending",
-            createdAt: serverTimestamp()
+    persons: persons,
+    checkIn: checkInInput.value,
+    checkOut: checkOutInput.value,
+    mobile: mobile,
 
-        });
+    status: "pending",
+    createdAt: serverTimestamp()
+
+});
 
         await Swal.fire({
             icon: "success",
