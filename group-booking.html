@@ -522,23 +522,29 @@ checkInInput.addEventListener("change", () => {
 form.addEventListener("submit", async (e) => {
 
     e.preventDefault();
-        // LOGIN REQUIRED BEFORE BOOKING
-    if (!currentUser) {
-        await Swal.fire({
-            icon: "info",
-            title: "Login Required",
-            text: "Please login first to continue your group booking.",
-            confirmButtonText: "Login Now",
-            confirmButtonColor: "#ff9200"
-        });
+      // Wait until Firebase checks the login session
+const user = await new Promise((resolve) => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+        unsubscribe();
+        resolve(user);
+    });
+});
 
-        window.location.href =
-            "login.html?redirect=" +
-            encodeURIComponent("group-booking.html");
+// Redirect if customer is not logged in
+if (!user) {
+    await Swal.fire({
+        icon: "info",
+        title: "Login Required",
+        text: "Please login before submitting your group booking.",
+        confirmButtonText: "Login Now"
+    });
 
-        return;
-    }
+    window.location.href =
+        "login.html?redirect=" +
+        encodeURIComponent("group-booking.html");
 
+    return;
+}
     const persons = Number(personsInput.value);
     const mobile = mobileInput.value.trim();
 
@@ -586,7 +592,7 @@ form.addEventListener("submit", async (e) => {
 
        await addDoc(collection(db, "groupBookings"), {
 
-    userId: currentUser.uid,
+    userId: user.uid,
 
     persons: persons,
     checkIn: checkInInput.value,
