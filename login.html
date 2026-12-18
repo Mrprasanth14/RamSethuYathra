@@ -475,7 +475,7 @@ let redirecting = false;
 
 onAuthStateChanged(auth, (user) => {
 
-    if (user && user.emailVerified && !redirecting) {
+   if (user && !redirecting) {
 
         redirecting = true;
 
@@ -550,22 +550,7 @@ const user = credential.user;
 // Refresh Firebase user information
 await reload(user);
 
-// Check email verification
-if (!user.emailVerified) {
 
-    await Swal.fire({
-        icon: "warning",
-        title: "Email Not Verified",
-        text: "Please verify your email address using the verification link sent to your inbox. Then log in again.",
-        confirmButtonText: "OK",
-        confirmButtonColor: "#f77f00"
-    });
-
-    await signOut(auth);
-
-    setLoginLoading(false);
-    return;
-}
 // Redirect after successful verified login
 window.location.replace(getSafeRedirect());
 
@@ -685,19 +670,7 @@ if (googleLoginBtn) {
 
             console.log("Google login successful:", user.email);
 
-            // Google accounts normally have verified emails.
-            if (!user.emailVerified) {
-
-                await Swal.fire({
-                    icon: "warning",
-                    title: "Email Not Verified",
-                    text: "Please verify your email before continuing.",
-                    confirmButtonColor: "#f77f00"
-                });
-
-                await signOut(auth);
-                return;
-            }
+           
 
             // Return to the requested page.
             window.location.replace(getSafeRedirect());

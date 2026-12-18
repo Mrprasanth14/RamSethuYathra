@@ -32,7 +32,8 @@ const bookingSections = {
     wellBookings: "wellData",
     poojaBookings: "poojaData",
     roomBookings: "roomData",
-    cabBookings: "cabData"
+    cabBookings: "cabData",
+    groupBookings: "groupData"
 
 };
 // ==========================================
@@ -117,6 +118,7 @@ await loadPackagePrices();
         loadBookings("roomBookings", "roomData");
 
         loadBookings("cabBookings", "cabData");
+        loadBookings("groupBookings", "groupData");
 
         // LOAD REVIEWS
         loadReviews();
@@ -404,6 +406,25 @@ function renderExtraDetails(
         `;
 
     }
+    if (collectionName === "groupBookings") {
+
+    return `
+        <p>
+            <b>👥 Booking Type:</b>
+            Group Booking
+        </p>
+
+        <p>
+            <b>📅 Check-in:</b>
+            ${escapeAdminHtml(data.checkIn || "-")}
+        </p>
+
+        <p>
+            <b>📅 Check-out:</b>
+            ${escapeAdminHtml(data.checkOut || "-")}
+        </p>
+    `;
+}
 
 
     if (collectionName === "roomBookings") {
@@ -1222,7 +1243,8 @@ async function loadDashboardStats() {
             "wellBookings",
             "poojaBookings",
             "roomBookings",
-            "cabBookings"
+            "cabBookings",
+            "groupBookings"
         ];
 
         let totalBookings = 0;
@@ -1781,7 +1803,8 @@ async function applyBookingFilters() {
         "wellBookings",
         "poojaBookings",
         "roomBookings",
-        "cabBookings"
+        "cabBookings",
+        "groupBookings"
     ];
 
     for (const collectionName of collections) {
@@ -1916,6 +1939,7 @@ async function filterCollection(
                         data.travelDate ||
                         data.date ||
                         data.checkin ||
+                        data.checkIn ||
                         "";
 
                     return String(date) ===

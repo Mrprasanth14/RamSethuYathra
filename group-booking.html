@@ -1,0 +1,615 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Group Booking | RamSethuYatra</title>
+
+    <meta name="description"
+          content="Submit your group accommodation booking request in Rameswaram with RamSethuYatra.">
+
+    <link rel="stylesheet" href="rooms.css">
+    <link rel="stylesheet" href="header.css">
+    <link rel="stylesheet" href="site-theme.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        .group-hero {
+            min-height: 390px;
+            padding: 100px 8%;
+            display: flex;
+            align-items: center;
+            background:
+                linear-gradient(90deg,
+                rgba(0,30,50,.92),
+                rgba(0,30,50,.48)),
+                url("images/homepage.jpg") center/cover no-repeat;
+        }
+
+        .group-hero-content {
+            max-width: 700px;
+            color: white;
+        }
+
+        .group-hero .hero-label {
+            color: #ffb52b;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .group-hero h1 {
+            font-size: clamp(36px, 5vw, 58px);
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .group-hero h1 strong {
+            display: block;
+            color: #ffb52b;
+        }
+
+        .group-hero p {
+            max-width: 570px;
+            color: rgba(255,255,255,.8);
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .group-form .form-grid {
+            margin-top: 25px;
+        }
+
+        .group-info-box {
+            margin-bottom: 22px;
+            padding: 15px;
+            border: 1px solid #f1d6a7;
+            border-radius: 11px;
+            background: #fff5e5;
+        }
+
+        .group-info-box strong {
+            display: block;
+            color: #e48200;
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .group-info-box span {
+            color: #8c7a61;
+            font-size: 12px;
+        }
+
+        .group-form .booking-button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        @media(max-width: 600px) {
+            .group-hero {
+                min-height: 320px;
+                padding: 75px 22px;
+            }
+
+            .group-hero h1 {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="site-header">
+
+    <div class="header-inner">
+
+        <a href="index.html" class="logo"
+           aria-label="RamSethuYatra home">
+
+            <span class="logo-mark">ॐ</span>
+
+            <span class="logo-name">
+                <b>Ram</b>
+                <em>Sethu</em>
+                <b>Yatra</b>
+            </span>
+
+        </a>
+
+        <nav class="main-nav" id="mainNav">
+
+            <a href="index.html">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </a>
+
+            <a href="totalpackage.html">
+                <i class="fa-solid fa-suitcase-rolling"></i>
+                <span>Packages</span>
+            </a>
+
+            <a href="ramanathaswamy-temple.html">
+                <i class="fa-solid fa-place-of-worship"></i>
+                <span>Temple</span>
+            </a>
+
+            <a href="rameswaram-cab-service.html">
+                <i class="fa-solid fa-car"></i>
+                <span>Cabs</span>
+            </a>
+
+            <a href="rameswaram-rooms.html">
+                <i class="fa-solid fa-bed"></i>
+                <span>Rooms</span>
+            </a>
+
+            <a href="group-booking.html" class="active">
+                <i class="fa-solid fa-users"></i>
+                <span>Kaatha Booking</span>
+            </a>
+
+            <a href="customer-dashboard.html"
+               id="myBookingNav"
+               class="logged-in-only"
+               style="display:none;">
+
+                <i class="fa-solid fa-book-open"></i>
+                <span>My Bookings</span>
+            </a>
+
+            <a href="login.html"
+               id="loginNav"
+               class="logged-out-only">
+
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span>Login</span>
+            </a>
+
+            <a href="about.html">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>About</span>
+            </a>
+
+            <button type="button"
+                    id="logoutNav"
+                    class="logged-in-only nav-logout"
+                    style="display:none;">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </button>
+
+        </nav>
+
+        <div class="header-actions">
+
+            <div class="translate-box">
+
+                <button type="button"
+                        id="languageBtn"
+                        class="language-btn"
+                        aria-label="Select language">
+
+                    <i class="fa-solid fa-globe"></i>
+                </button>
+
+                <div id="languageMenu" class="language-menu">
+
+                    <div class="language-title">
+                        Select Language
+                    </div>
+
+                    <button type="button" data-lang="en">🇬🇧 English</button>
+                    <button type="button" data-lang="ta">🇮🇳 தமிழ்</button>
+                    <button type="button" data-lang="hi">🇮🇳 हिन्दी</button>
+                    <button type="button" data-lang="ml">🇮🇳 മലയാളം</button>
+                    <button type="button" data-lang="te">🇮🇳 తెలుగు</button>
+                    <button type="button" data-lang="kn">🇮🇳 ಕನ್ನಡ</button>
+                    <button type="button" data-lang="bn">🇮🇳 বাংলা</button>
+                    <button type="button" data-lang="mr">🇮🇳 मराठी</button>
+                    <button type="button" data-lang="gu">🇮🇳 ગુજરાતી</button>
+                    <button type="button" data-lang="pa">🇮🇳 ਪੰਜਾਬੀ</button>
+                    <button type="button" data-lang="es">🇪🇸 Español</button>
+                    <button type="button" data-lang="fr">🇫🇷 Français</button>
+                    <button type="button" data-lang="de">🇩🇪 Deutsch</button>
+                    <button type="button" data-lang="ar">🇸🇦 العربية</button>
+
+                </div>
+
+                <div id="google_translate_element"
+                     class="google-translate-hidden">
+                </div>
+
+            </div>
+
+            <button type="button"
+                    class="mobile-menu-btn"
+                    id="mobileMenuBtn"
+                    aria-label="Open menu">
+
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- HERO -->
+
+<section class="group-hero">
+
+    <div class="group-hero-content">
+
+        <div class="hero-label">
+            <i class="fa-solid fa-users"></i>
+            RAMESWARAM GROUP BOOKING
+        </div>
+
+        <h1>
+            Travel together.
+            <strong>Stay together.</strong>
+        </h1>
+
+        <p>
+            Planning a family trip, pilgrimage or group visit
+            to Rameswaram? Submit your group details and
+            our team will contact you.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- GROUP BOOKING FORM -->
+
+<section class="booking-section" id="group-booking">
+
+    <div class="booking-container">
+
+        <div class="booking-intro">
+
+            <div class="small-label">
+                GROUP ACCOMMODATION
+            </div>
+
+            <h2>
+                Plan your group stay
+                <span>with ease.</span>
+            </h2>
+
+            <p>
+                Share your group size and travel dates.
+                Our team will contact you to discuss
+                your accommodation requirements.
+            </p>
+
+            <div class="booking-benefits">
+
+                <div>
+                    <span>✓</span>
+                    Suitable for families and groups
+                </div>
+
+                <div>
+                    <span>✓</span>
+                    Simple booking enquiry
+                </div>
+
+                <div>
+                    <span>✓</span>
+                    Flexible group accommodation
+                </div>
+
+                <div>
+                    <span>✓</span>
+                    Personal booking assistance
+                </div>
+
+            </div>
+
+            <div class="booking-help">
+
+                <small>Need help with your group booking?</small>
+
+                <a href="tel:+918838170745">
+                    +91 8838170745
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- FORM -->
+
+        <form class="booking-form group-form"
+              id="groupBookingForm">
+
+            <div class="form-title">
+
+                <div class="small-label">
+                    COMPLETE YOUR ENQUIRY
+                </div>
+
+                <h3>Group booking details</h3>
+
+                <p>Enter your group travel information below.</p>
+
+            </div>
+
+            <div class="group-info-box">
+
+                <strong>
+                    <i class="fa-solid fa-people-group"></i>
+                    Group Accommodation Enquiry
+                </strong>
+
+                <span>
+                    Fill in all four details to submit your request.
+                </span>
+
+            </div>
+
+            <div class="form-grid">
+
+                <!-- PERSONS -->
+
+                <div class="form-group full-width">
+
+                    <label for="groupPersons">
+                        Number of Persons
+                    </label>
+
+                    <input type="number"
+                           id="groupPersons"
+                           min="1"
+                           max="500"
+                           required
+                           placeholder="Enter total number of persons">
+
+                </div>
+
+
+                <!-- CHECK IN -->
+
+                <div class="form-group">
+
+                    <label for="groupCheckIn">
+                        Check-in Date
+                    </label>
+
+                    <input type="date"
+                           id="groupCheckIn"
+                           required>
+
+                </div>
+
+
+                <!-- CHECK OUT -->
+
+                <div class="form-group">
+
+                    <label for="groupCheckOut">
+                        Check-out Date
+                    </label>
+
+                    <input type="date"
+                           id="groupCheckOut"
+                           required>
+
+                </div>
+
+
+                <!-- MOBILE -->
+
+                <div class="form-group full-width">
+
+                    <label for="groupMobile">
+                        Mobile Number
+                    </label>
+
+                    <input type="tel"
+                           id="groupMobile"
+                           maxlength="10"
+                           minlength="10"
+                           pattern="[6-9][0-9]{9}"
+                           inputmode="numeric"
+                           required
+                           placeholder="Enter 10 digit mobile number">
+
+                </div>
+
+            </div>
+
+            <button type="submit"
+                    class="booking-button"
+                    id="groupSubmitBtn">
+
+                Submit Group Booking
+
+                <span>→</span>
+
+            </button>
+
+            <p class="booking-note">
+                Please check your details before submitting.
+            </p>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- FOOTER -->
+
+<footer class="site-footer">
+    <p>© 2026 RamSethuYatra. All Rights Reserved.</p>
+</footer>
+
+
+<!-- FIREBASE GROUP BOOKING -->
+
+<script type="module">
+
+import { db } from "./firebase.js";
+
+import {
+    collection,
+    addDoc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
+
+
+const form = document.getElementById("groupBookingForm");
+
+const submitBtn = document.getElementById("groupSubmitBtn");
+
+const personsInput = document.getElementById("groupPersons");
+const checkInInput = document.getElementById("groupCheckIn");
+const checkOutInput = document.getElementById("groupCheckOut");
+const mobileInput = document.getElementById("groupMobile");
+
+const today = new Date();
+
+const localToday =
+    today.getFullYear() + "-" +
+    String(today.getMonth() + 1).padStart(2, "0") + "-" +
+    String(today.getDate()).padStart(2, "0");
+
+checkInInput.min = localToday;
+checkOutInput.min = localToday;
+
+
+checkInInput.addEventListener("change", () => {
+
+    checkOutInput.min = checkInInput.value || localToday;
+
+    if (
+        checkOutInput.value &&
+        checkOutInput.value <= checkInInput.value
+    ) {
+        checkOutInput.value = "";
+    }
+
+});
+
+
+form.addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    const persons = Number(personsInput.value);
+    const mobile = mobileInput.value.trim();
+
+    if (!Number.isInteger(persons) || persons < 1 || persons > 500) {
+
+        Swal.fire(
+            "Invalid Details",
+            "Please enter a valid number of persons.",
+            "warning"
+        );
+
+        return;
+    }
+
+    if (!/^[6-9]\d{9}$/.test(mobile)) {
+
+        Swal.fire(
+            "Invalid Mobile Number",
+            "Please enter a valid 10-digit mobile number.",
+            "warning"
+        );
+
+        return;
+    }
+
+    if (
+        !checkInInput.value ||
+        !checkOutInput.value ||
+        checkOutInput.value <= checkInInput.value
+    ) {
+
+        Swal.fire(
+            "Invalid Dates",
+            "Check-out date must be after check-in date.",
+            "warning"
+        );
+
+        return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = "Submitting...";
+
+    try {
+
+        await addDoc(collection(db, "groupBookings"), {
+
+            persons: persons,
+            checkIn: checkInInput.value,
+            checkOut: checkOutInput.value,
+            mobile: mobile,
+
+            status: "pending",
+            createdAt: serverTimestamp()
+
+        });
+
+        await Swal.fire({
+            icon: "success",
+            title: "Request Submitted!",
+            text: "Your group booking enquiry has been received. Our team will contact you.",
+            confirmButtonColor: "#ff9200"
+        });
+
+        form.reset();
+
+        checkInInput.min = localToday;
+        checkOutInput.min = localToday;
+
+    } catch (error) {
+
+        console.error("Group Booking Error:", error);
+
+        Swal.fire(
+            "Booking Failed",
+            "Unable to submit your request. Please try again.",
+            "error"
+        );
+
+    } finally {
+
+        submitBtn.disabled = false;
+
+        submitBtn.innerHTML =
+            'Submit Group Booking <span>→</span>';
+
+    }
+
+});
+
+</script>
+
+
+<script type="module" src="header.js"></script>
+
+<script src="language.js"></script>
+
+</body>
+</html>
