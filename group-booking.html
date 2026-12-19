@@ -365,6 +365,22 @@
             </div>
 
             <div class="form-grid">
+                <!-- CUSTOMER NAME -->
+
+<div class="form-group full-width">
+
+    <label for="groupCustomerName">
+        Customer Name
+    </label>
+
+    <input type="text"
+           id="groupCustomerName"
+           minlength="2"
+           maxlength="100"
+           required
+           placeholder="Enter customer name">
+
+</div>
 
                 <!-- PERSONS -->
 
@@ -488,7 +504,8 @@ let currentUser = null;
 onAuthStateChanged(auth, (user) => {
     currentUser = user;
 });
-
+const customerNameInput =
+    document.getElementById("groupCustomerName");
 const personsInput = document.getElementById("groupPersons");
 const checkInInput = document.getElementById("groupCheckIn");
 const checkOutInput = document.getElementById("groupCheckOut");
@@ -545,9 +562,9 @@ if (!user) {
 
     return;
 }
-    const persons = Number(personsInput.value);
-    const mobile = mobileInput.value.trim();
-
+    const customerName = customerNameInput.value.trim();
+const persons = Number(personsInput.value);
+const mobile = mobileInput.value.trim();
     if (!Number.isInteger(persons) || persons < 1 || persons > 500) {
 
         Swal.fire(
@@ -593,7 +610,7 @@ if (!user) {
        await addDoc(collection(db, "groupBookings"), {
 
     userId: user.uid,
-
+customerName: customerName, 
     persons: persons,
     checkIn: checkInInput.value,
     checkOut: checkOutInput.value,
