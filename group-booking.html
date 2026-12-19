@@ -607,10 +607,13 @@ const mobile = mobileInput.value.trim();
 
     try {
 
-       await addDoc(collection(db, "groupBookings"), {
+      await addDoc(collection(db, "groupBookings"), {
 
     userId: user.uid,
-customerName: customerName, 
+
+      customerName:
+        document.getElementById("groupCustomerName").value.trim(),
+
     persons: persons,
     checkIn: checkInInput.value,
     checkOut: checkOutInput.value,

@@ -1277,3 +1277,39 @@ body {
     cursor: not-allowed;
     transform: none;
 }
+/* =================================
+   LOGIN PAGE BRAND LOGO
+================================= */
+
+.auth-showcase .showcase-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-showcase .brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: fit-content;
+    margin-bottom: 35px;
+    text-decoration: none;
+}
+
+.auth-showcase .showcase-logo {
+    width: 115px;
+    height: 115px;
+    object-fit: contain;
+    display: block;
+}
+
+/* Mobile logo */
+@media (max-width: 768px) {
+    .auth-showcase .showcase-logo {
+        width: 90px;
+        height: 90px;
+    }
+
+    .auth-showcase .brand {
+        margin-bottom: 25px;
+    }
+}

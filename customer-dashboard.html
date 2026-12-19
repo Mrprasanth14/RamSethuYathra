@@ -271,7 +271,11 @@ const bookingCollections = [
     {
         collection: "poojaBookings",
         type: "Poojai"
-    }
+    },
+    {
+    collection: "groupBookings",
+    type: "Group Booking"
+}
 
 ];
 
@@ -979,6 +983,47 @@ else if (
         `;
 
     }
+    /* GROUP BOOKING */
+
+else if (
+    booking.collection === "groupBookings"
+) {
+
+    details = `
+
+        <p>
+            👤
+            <strong>Customer Name:</strong>
+            ${escapeHTML(booking.customerName || "-")}
+        </p>
+
+        <p>
+            👥
+            <strong>Persons:</strong>
+            ${escapeHTML(booking.persons || "-")}
+        </p>
+
+        <p>
+            📅
+            <strong>Check-in:</strong>
+            ${escapeHTML(formatBookingDate(booking.checkIn))}
+        </p>
+
+        <p>
+            📅
+            <strong>Check-out:</strong>
+            ${escapeHTML(formatBookingDate(booking.checkOut))}
+        </p>
+
+        <p>
+            📱
+            <strong>Mobile:</strong>
+            ${escapeHTML(booking.mobile || "-")}
+        </p>
+
+    `;
+
+}
 
 
     return `
